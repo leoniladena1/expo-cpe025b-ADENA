@@ -1,20 +1,17 @@
 import { useState } from "react";
-import { View, Text, TextInput, Pressable, FlatList, StyleSheet } from "react-native";
+import { View, StyleSheet, StatusBar } from "react-native";
+
+import AppHeader from "./components/AppHeader.js";
+import GoalInput from "./components/GoalInput";
+import GoalList from "./components/GoalList";
+
+const CREAM = "#faf8f4";
 
 export default function App() {
-  const [enteredGoalText, setEnteredGoalText] = useState("");
   const [courseGoals, setCourseGoals] = useState([]);
 
-  function addGoalHandler() {
-    const trimmed = enteredGoalText.trim();
-    if (!trimmed) return;
-
-    setCourseGoals((prev) => [
-      ...prev,
-      { id: Date.now().toString(), text: trimmed },
-    ]);
-
-    setEnteredGoalText("");
+  function addGoalHandler(text) {
+    setCourseGoals((prev) => [...prev, { id: Date.now().toString(), text }]);
   }
 
   function deleteGoalHandler(id) {
@@ -23,32 +20,10 @@ export default function App() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>What do you want to achieve?</Text>
-
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={styles.input}
-          placeholder="Add a goal..."
-          value={enteredGoalText}
-          onChangeText={setEnteredGoalText}
-        />
-
-        <Pressable style={styles.button} onPress={addGoalHandler}>
-          <Text style={styles.buttonText}>Add</Text>
-        </Pressable>
-      </View>
-
-      <FlatList
-        data={courseGoals}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item, index }) => (
-          <Pressable onPress={() => deleteGoalHandler(item.id)}>
-            <Text style={styles.goalItem}>
-              {index + 1}. {item.text}
-            </Text>
-          </Pressable>
-        )}
-      />
+      <StatusBar barStyle="dark-content" />
+      <AppHeader />
+      <GoalInput onAddGoal={addGoalHandler} />
+      <GoalList goals={courseGoals} onDelete={deleteGoalHandler} />
     </View>
   );
 }
@@ -56,34 +31,8 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 40,
-    backgroundColor: "#f7f6f3",
-  },
-  title: {
-    fontSize: 24,
-    marginBottom: 20,
-  },
-  inputContainer: {
-    flexDirection: "row",
-    marginBottom: 20,
-  },
-  input: {
-    flex: 1,
-    borderBottomWidth: 1,
-    borderColor: "#ccc",
-    padding: 8,
-  },
-  button: {
-    backgroundColor: "#111",
-    padding: 10,
-    marginLeft: 10,
-  },
-  buttonText: {
-    color: "#fff",
-  },
-  goalItem: {
-    padding: 10,
-    borderBottomWidth: 1,
-    borderColor: "#ddd",
+    backgroundColor: CREAM,
+    paddingTop: 60,
+    paddingHorizontal: 28,
   },
 });
